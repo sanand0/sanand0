@@ -11,6 +11,7 @@ Personal site, activity feed, and profile links for Anand S.
 [🎙️ Podcast RSS feed](https://github.com/sanand0/sanand0/releases/download/main/podcast.xml)
 
 <!-- ACTIVITY START -->
+- [29 Nov 2026](week/2026-11-29/): This week, the best upgrades made automation easier to trust. [🎙️ Podcast](https://github.com/sanand0/sanand0/releases/download/main/podcast-2026-11-29.mp3)
 - [22 Nov 2026](week/2026-11-22/): Safer Backups, Better Evidence & Tools That Explain Themselves [🎙️ Podcast](https://github.com/sanand0/sanand0/releases/download/main/podcast-2026-11-22.mp3)
 - [15 Nov 2026](week/2026-11-15/): Safer Automation, Better Learning, and More Useful Tools [🎙️ Podcast](https://github.com/sanand0/sanand0/releases/download/main/podcast-2026-11-15.mp3)
 - [08 Nov 2026](week/2026-11-08/): Safer Tools, Better Tests, and More Useful Learning [🎙️ Podcast](https://github.com/sanand0/sanand0/releases/download/main/podcast-2026-11-08.mp3)
