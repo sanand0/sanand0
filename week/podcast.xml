@@ -4,7 +4,117 @@
   <title>Anand's Weekly Code Cast</title>
   <link>https://github.com/sanand0/sanand0</link>
   <description>Weekly audio summaries of Anand's commits to GitHub.</description>
-  <lastBuildDate>Sun, 29 Nov 2026 02:22:45 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 03:55:34 GMT</lastBuildDate>
+  <item>
+    <title>Week of 2026-12-06</title>
+    <enclosure url="https://github.com/sanand0/sanand0/releases/download/main/podcast-2026-12-06.mp3" length="0" type="audio/mpeg"/>
+    <guid>https://github.com/sanand0/sanand0/releases/download/main/podcast-2026-12-06.mp3</guid>
+    <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[
+Alex: Anand’s Weekly Codecast. Week ending 06 December 2026. A week of code that kept asking a practical question: what should happen when the clever system gets something wrong?
+Maya: That question showed up in student exams, private archives, browser tools, even a meeting recorder. I’d start with the exam work, because one fix was about protecting marks students had already earned.
+Alex: A later exam save could zero out marks from Air Guitar or Sign Language, even when the student’s game result was made before that game’s deadline. The grader was checking the save time, not the result time.
+Maya: The repair separates those clocks. It checks the signed receipt’s result time against the game’s own closing time, including the two-minute finish grace and any accommodation. The exam save window is a separate question.
+Alex: And it looks up the best earlier saved result for those game questions, revalidates its receipt with the game grader, and carries it forward if a later save would lower it. Crucially, ordinary exam questions can still go down.
+Maya: That boundary matters. It isn’t a blanket rule that grades only rise; it protects two server-scored questions whose marks were tied to a result earned elsewhere. Tests cover stale and simultaneous saves, bad receipts, and a result earned with extra time.
+Alex: The Telegram assessment got a smaller but very human correction too. Once a student completed Attendance, the bot had still been showing daily tries left, even though new answers were closed.
+Maya: Now opening it says submissions are closed, and the bot no longer offers an answer command or misleading allowance. A completed student gets one clear response, not two messages that seem to disagree.
+Alex: Alongside that, Project 2 gained a one-mark participation game: guess how many IITM students will answer by Sunday midnight India time. Students can change a guess up to three times per day.
+Maya: The score comes after the deadline, and the scoring mechanism stays offline. That’s a sensible separation: collect changing guesses now without promising a live scoring formula the students don’t need to know.
+Alex: Staff also gained an authenticated student export, in TSV or JSON. It includes email, sign-in status, ISO timestamp, announcements setting, and a stable student ID—but not raw Telegram IDs or authentication secrets.
+Maya: It keeps old identities with missing emails and reports how many there are instead of inventing addresses. The plain-message send option also persists through the outbox, and its delivery mode is part of batch idempotency.
+Alex: Meaning a repeated batch can’t quietly switch from the protected “open this message” flow to direct text. The default stays protected. And the slow trading simulation now runs only when someone explicitly sets RUN_TRADING_SIMULATION=1.
+Maya: That’s a lot of assessment plumbing, but it shares one useful instinct: distinguish the event that earned a result from the later machinery that records or displays it.
+
+Alex: The same instinct appears in Anand’s local archive tools. The sharpest example is a ChatGPT voice conversation: the raw browser snapshot held eleven spoken passages, while the Markdown had only placeholder labels.
+Maya: The backup path now uses the shared chat converter’s voice rendering and deduplication, so those transcription texts can survive in the archive. The old rendering remains available for migration checks, rather than treating every difference as safe to overwrite.
+Alex: There’s a new read-only reconciliation command too. It compares official export UUIDs with Markdown files, reads all shards on disk, and reports manifest problems like a shard listed but missing from disk, or present but unlisted.
+Maya: Read-only is the key safeguard. It doesn’t reconcile by changing the archive; it gives you a list to inspect. Tests also check that the scan leaves both the export and Markdown untouched.
+Alex: The Claude backup now prefers conversation titles for filenames, falls back to the ID if there isn’t a title, and handles collisions with suffixes. It also sets the file’s modification time to the chat’s actual updated time.
+Maya: And existing local edits aren’t supposed to vanish just because a title changed. The update path saves a revision before replacing content. That’s a strong design choice for an archive people may annotate by hand.
+Alex: A separate ChatGPT export downloader hit a fresh failure: a partial browser download could be named like a complete ZIP, while a rename step expected a file that wasn’t there.
+Maya: It now considers matching browser downloads only when the beginning and end agree with that exact export, resumes the range download, checks every ZIP entry’s CRC, and renames only after verification.
+Alex: So the useful invariant is not “the file exists” or “the browser called it a ZIP.” It’s “the contents pass a full archive check before the final name is trusted.”
+Maya: There was also a small clipboard fix with the same careful scope. A new Rofi option unwraps a single paragraph, or a span inside it, in list items copied from ChatGPT.
+Alex: But it writes only clipboard HTML. The plain-text flavour stays as it was. The test checks nested markup and list items with multiple paragraphs, which should not be flattened.
+Maya: And a new mail archiver files selected Gmail documents using private YAML rules, exact SHA-256 deduplication, and PDF password handling. Dry run is the default; originals are never replaced by decrypted copies.
+Alex: The important mechanism is the order of operations: save, reread and verify the file hash, then consider an approved archive or Trash action. Missing attachments or failed decryption keep the email for review.
+Maya: It also records local run history and gives actionable warnings, including when three PDFs still need passwords. But the passwords live in a local config and can sync through Dropbox, so that file needs real care.
+
+Alex: For people using AI chats as a working library, the viewer had a mobile bug that looked almost like deliberate mischief: reverse the direction of a swipe and the reading position jumped.
+Maya: The cause was a resize handler. Mobile browser controls changing the screen height looked like a layout change, so the app restored the saved paragraph and pulled the reader back. It now restores only when the viewport width changes.
+Alex: That sounds small until you’re reading on a phone. There’s also a menu for each chat, and swipe actions to mark it read or unread. The end-to-end tests check the action and whether focus returns to the right row.
+Maya: The other substantial change is rich ChatGPT content. The shared converter now leaves safe outer markers such as box or writing-block around converted Markdown, while dropping layout attributes and executable bindings.
+Alex: It uses a bounded Acorn-based interpreter for selected literal data and expressions; it doesn’t run embedded JavaScript. Tables, charts, citations and form selections can become useful Markdown, and unsupported regions stay inert.
+Maya: There’s a caveat: the viewer’s normal and Listen views must not read those wrapper tags aloud. The parser version was bumped, and a test checks the wrapper body is unchanged in normal rendering and Listen output.
+Alex: The upstream converter also moved to version 1.16. It adds voice transcriptions, deduplicates repeated transcription parts, resolves reordered citations by reference ID, and links exported assets only when the files really exist.
+Maya: It reads manifest-ordered archive shards, can take assets from a different archive directory, and writes to a separate output directory. That’s more than prettier conversion: it makes large exports and split archives tractable.
+Alex: The browser scraper work tries to match that converter where it can: native messages matched by ID, conversation update times in frontmatter, and rendered-page extraction as a fallback. The README is careful that archive-only metadata can still differ.
+Maya: Meanwhile the viewer’s canonical path became /chats/, with the old path redirected. Deployment now copies into a separate live directory rather than replacing the Git checkout on the Windows machine.
+Alex: And there are two keyboard shortcuts worth remembering: C opens the original ChatGPT or Claude conversation, and star toggles the Starred filter. Filters and sort choices are now bookmarkable.
+Maya: That feels like a good example of adding interaction only where it helps retrieval. The starred state itself is synced and keeps a conversation available offline, so it’s not just a visual favourite.
+
+Alex: Several tools this week tackle the gap between what a browser shows and what you want to save. One new bookmarklet records a meeting video, with the user choosing a visible video tile or the whole tab.
+Maya: For a selected tile, it captures the incoming video rather than a screenshot of the entire display. A small control can pause or stop, choose a folder, and show separate level meters for meeting audio and the microphone.
+Alex: The file is MP4: H.264 video at about 600 kilobits per second and Opus audio at 48 kilobits. It writes playable thirty-second parts, so a crash should cost at most roughly that much recording.
+Maya: “Should” is doing work there. Tile capture follows the box, not a person, so the participant can change if the meeting rearranges tiles. Teams also needs a tab-audio share, and the recorder’s microphone is mixed in.
+Alex: The choppy joins between parts were traced to audio packet timing. The recorder now restates each packet’s true duration as it writes. That’s a useful fix because a file can pass a format check and still sound bad.
+Maya: Lightwell, the camera studio, got a global Off switch and three call-quality modes. Balanced caps video at 24 frames per second; Saver caps it at 15 and freezes video layers as stills.
+Alex: The point is to stop rendering and release resources when the extension is globally off, while keeping the saved scene and site permissions. The offscreen document can close when it has no active sessions or captures.
+Maya: The caveat is that Lightwell is still experimental. The local test call works, but Meet, Teams and Zoom in the browser still need testing. A control labelled “quality” is not proof that every call behaves well.
+Alex: A browser tab manager picked up a Sleep column. Green means awake, a circle means asleep; clicking toggles. Reload is the way to wake a discarded tab without bringing it to the front.
+Maya: That could preserve a carefully arranged set of tabs while easing resource use. But it’s a reload, not a magical pause button: a page with unsaved state may behave differently after waking. The UI at least makes the state visible.
+Alex: Another desktop convenience is a single Mic Feed. You can add Bluetooth phone audio or Linux system output independently, or both, and then pick that virtual microphone in a meeting.
+Maya: The status reports when the virtual microphone lacks your actual mic, and warns that system sharing includes everything on the default output—including callers’ voices. That operational warning matters more than the pipe-routing details.
+Alex: There were quieter workflow repairs too: a GNOME Super-plus-T shortcut for always-on-top, a guarded pullplutonium command that pushes local commits if needed before a fast-forward pull, and a Cygwin uv shim for Windows script paths.
+Maya: The shim matters because native Windows uv can’t read a Cygwin-style script path. A separate tzdata dependency fixes Asia/Singapore timezone lookups on Windows. These are exactly the kind of cross-machine papercuts that otherwise look like random failures.
+Alex: The longer-running sync tool also moved toward incremental work: use a change list for hourly transfers, scan only repositories updated since the last successful pull, and do full reconciliation on the first run and every twenty-four hours.
+Maya: It logs skipped dirty checkouts and mismatched upstreams, and servicestatus now folds those into the same table as service jobs. Faster runs are useful only if the work that didn’t happen stays visible.
+
+Alex: A separate measurement effort asks what “background” really costs. A CDP trace tool attributes Chromium CPU time to processes and source locations, with a warning that tracing itself can inflate CPU use.
+Maya: The measured Lightwell scene with a 4K video loop used about 2.6 CPU cores and 892 megabytes of Edge memory, versus roughly half a core and 396 megabytes for a raw webcam.
+Alex: Downscaling that loop to 960 by 540 cut the measured browser CPU from 2.52 to 1.61 cores and memory from about 900 to 471 megabytes. The comparison was short, and battery readings were too noisy to show a clear wattage saving.
+Maya: That limitation is worth keeping. It’s good evidence that the 4K clip costs browser resources in this setup; it isn’t a measured promise of longer battery life on every laptop.
+Alex: The same audit measured the passive browser extension. Snapshot capture added CPU and disk writes in short tests, while ordinary page traffic changed little. The author notes that live model generation and unusually large chats weren’t tested.
+Maya: And the broader battery checklist starts with what was actually measured: around thirteen to fourteen watts on battery, with a target of five to seven. Closing heavy always-on apps, lowering brightness and checking wakeups are hypotheses to test, not guaranteed savings.
+Alex: A system restart investigation was similarly cautious. A clean reboot began at 07:37 Singapore time; the next recorded boot was about nine minutes later, and Lenovo’s thermal log has an entry matching the reboot minute.
+Maya: That makes a thermal interruption plausible, but not proven. The retained logs can’t say whether firmware started or what triggered the interruption. That distinction between evidence and explanation is easy to lose in a neat postmortem.
+Alex: A private WhatsApp archive check found retained media after a sender deleted two images and a document. Their hashes matched the hashes stored in message metadata, but there’s a surprising wrinkle.
+Maya: The deletion tombstones appeared under a different chat ID while the original message rows stayed unrevoked. The cause is unknown, and no text deletion was tested. A later read-only scan found 223 revoked rows, but that doesn’t establish the archive is complete.
+Alex: There’s also a periodic query script, but the useful lesson is the weird identity mismatch, not an invitation to assume every deleted message can be recovered.
+Maya: And two private feedback notes turned one demo complaint into an experiment: explain the decision before explaining the controls, show a real compact example first, and see whether a listener can name what changed and why.
+Alex: The pass condition is concrete: the listener should be able to say what the decision was about, what changed, and why—before anyone explains how to click through the page.
+Maya: It’s a small test, but it treats a demo as communication with an outcome, not just software that runs.
+
+Alex: That leads neatly into the public-facing work. A new interactive story takes 228 student newsrooms and a forty-five-minute challenge: turn India’s Time Use Survey into a data poster.
+Maya: The story’s argument is that AI made producing a poster easy; choosing a worthwhile story and getting people to participate were harder. It includes anonymized examples and separates measures like peer preference from semantic novelty.
+Alex: That distinction avoids a trap: an embedding-based novelty score can reward nonsense if weak ideas aren’t filtered first. The page also turns selected newsroom decisions into editor rounds, rather than presenting one chart as the whole story.
+Maya: The generated data is built from private assessment and collaboration records, then anonymized before it reaches the page. That pipeline and the source separation matter because the story is about students, not anonymous dots in a chart.
+Alex: The public blog also added a Q&A about AI agents and programmable money. It connects stablecoins and tokenized collateral with the harder question: can an agent decide whether an invoice should be paid?
+Maya: The example is sobering. A review of roughly nineteen thousand invoice lines suggested about €256,000 in underbilling, but the client said there was no underbilling because the contracts had exceptions. About €16,000 of overbilling was genuine.
+Alex: That’s a lesson in why “the arithmetic matches the invoice” isn’t the same as “the contract supports the charge.” The article also raises prompt manipulation and asks whether banks should test agents against phishing-style attempts.
+Maya: A public calendar link was added too, but it redirects to a free-busy view and is marked no-index. Another content change made a phone keyboard dictionary use the en-GB language tag, so prompt shortcuts are treated as UK English.
+Alex: The week also produced a talk story from a TDS postmortem, with a long recording, transcript, captions, two existing comics and extensive research notes. The material is unusually candid about the tension between a score and evidence of learning.
+Maya: The editorial guardrails are important: practice scores don’t prove lasting learning, a high grade doesn’t prove understanding, and a reconciled mark doesn’t prove everyone had an equal chance to earn it. The page should preserve the conflict, not turn it into a victory lap.
+Alex: There’s a matching set of local teaching games too. Milestone is a Class Four lesson on kilometres: guess your steps per kilometre, measure a real step, estimate walking speed, then walk a kilometre together.
+Maya: Pose detection runs on the phone; no video is uploaded. Tests used synthetic walkers and a real video fixture, with camera estimates around 68 to 75 centimetres against a true step of 71.8. Real children and phone hardware still need testing.
+Alex: The display turns a class into a road of milestone markers. It can compare guesses with measured steps, race a cheetah, and show how far the group has walked. That’s a much better use of a speedometer than a floating number with no reference.
+Maya: The technology still has limits: people need to walk side-on for camera tracking, and a crowded room may hide steps. The phone accelerometer and stopwatch provide fallbacks, but the real classroom trial is still open.
+
+Alex: Finally, a new innovation-review skill tries to make feedback more specific. It was shaped from about forty-five reactions and sixteen replay cases, then tested against held-out examples.
+Maya: In the reported comparison, one round moved from seven to seven-and-a-half out of sixteen to eight-and-a-half; another from four of nine to five-and-a-half. But the scoring wasn’t blind, and the sample was small.
+Alex: The useful change was in the kind of advice: name a buyer, make the demo vivid, skip what existing agents already do, and stop building once there’s enough to show. One held-out case still missed a multilingual idea Anand had asked for.
+Maya: So the skill is a working hypothesis, not proof that a model can reproduce a colleague’s judgement. The proposed next measure is more grounded: did the builder’s next action change, and did the meeting move beyond first reactions?
+Alex: A private decision journal takes a related route. Its first screen shows what changed, why, and what remains open; an optional replay reveals one evidence beat at a time.
+Maya: Only the reusable builder and template are versioned. Real transcripts, derived notes and the generated page stay in an ignored local folder, with no hosting. The accompanying meeting-decision skill asks the writer to distinguish proposal, agreement and execution.
+Alex: That last distinction echoes the exam repair: a result can exist, but it matters whether someone earned it, saved it, and can verify it. A meeting can contain a proposal without anyone agreeing to do it.
+Maya: And the closing callback is those eleven voice passages. One raw snapshot preserved words the Markdown had lost. The clever part wasn’t adding another model; it was keeping the evidence and fixing the conversion path.
+Alex: I started out thinking this was mostly a week of archive repairs. I’d narrow that now: the recurring work was to make claims traceable, whether they’re exam marks, a meeting recording, or a finding about classroom learning.
+Maya: Two practical habits from the week: keep the original evidence when transforming it, and check the actual deadline or state that governs an action—not a nearby timestamp that merely looks convenient. Thanks for listening.
+Alex: We’ll pick up the next set of fixes next week. Goodbye.
+
+]]></description>
+  </item>
   <item>
     <title>Week of 2026-11-29</title>
     <enclosure url="https://github.com/sanand0/sanand0/releases/download/main/podcast-2026-11-29.mp3" length="0" type="audio/mpeg"/>
